@@ -1,8 +1,8 @@
 #!/system/bin/sh
-# Download and install the APK from the configured public Google Drive file.
+# Download and install the latest signed AAPS APK from the MacroDroid files GitHub Release.
 # This script is intended to be launched by MacroDroid with Root.
 
-APK_URL="https://drive.usercontent.google.com/download?export=download&id=1U6KMIbp_GcO5NeXhVBJlhQVnGfCs_-KL&authuser=0&confirm=t"
+APK_URL="https://github.com/2223333333/2223333333/releases/latest/download/aaps-latest.apk"
 APK="/data/local/tmp/update.apk"
 LOG="/data/local/tmp/apk_install.log"
 CURL="/data/local/bin/curl"

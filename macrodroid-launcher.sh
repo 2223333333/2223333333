@@ -16,6 +16,9 @@ progress() {
         echo "message=$2"
     } > "$TMP"
     mv "$TMP" "$STATE"
+    if [ -x /system/bin/cmd ]; then
+        /system/bin/cmd notification post -t "AAPS update" aaps-update "$2" >/dev/null 2>&1 || true
+    fi
 }
 
 fail() {

@@ -99,7 +99,7 @@ log "APK SHA-256: $HASH"
 log "Starting package installation"
 progress "install" "100" "Installing AAPS"
 
-RESULT=$(pm install -r "$APK" 2>&1)
+RESULT=$(pm install -r -d -g "$APK" 2>&1)
 STATUS=$?
 echo "$RESULT" >> "$LOG"
 

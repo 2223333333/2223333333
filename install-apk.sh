@@ -46,7 +46,7 @@ rm -f "$APK"
 # Parse curl's live progress-bar output from a FIFO and publish percentage updates.
 mkfifo "$FIFO" || fail "Cannot create progress pipe"
 awk -v state="$STATE" -v log="$LOG" '
-    BEGIN { RS="\\r" }
+    BEGIN { RS="\r" }
     {
         print $0 >> log
         if (match($0, /[0-9]+([.][0-9]+)?%/)) {
@@ -54,7 +54,7 @@ awk -v state="$STATE" -v log="$LOG" '
             if (p < 0) p = 0
             if (p > 100) p = 100
             tmp = state ".tmp"
-            printf "stage=download\\npercent=%d\\nmessage=Downloading AAPS: %d%%\\n", p, p > tmp
+            printf "stage=download\npercent=%d\nmessage=Downloading AAPS: %d%%\n", p, p > tmp
             close(tmp)
             system("mv " tmp " " state)
         }
@@ -78,7 +78,7 @@ SIZE=$(wc -c < "$APK" | tr -d ' ')
 [ "$SIZE" -gt 10000 ] || fail "Downloaded file is too small"
 
 # APK files are ZIP archives and start with the PK signature.
-MAGIC=$(od -An -tx1 -N2 "$APK" 2>/dev/null | tr -d ' \\n')
+MAGIC=$(od -An -tx1 -N2 "$APK" 2>/dev/null | tr -d ' \n')
 [ "$MAGIC" = "504b" ] || fail "Downloaded content is not an APK/ZIP file"
 
 HASH=$(sha256sum "$APK" 2>/dev/null | awk '{print $1}')

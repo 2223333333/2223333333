@@ -31,7 +31,7 @@ fail() {
 
 [ -x "$CURL" ] || fail "curl not found"
 mkdir -p /data/local/tmp || fail "Cannot create temp directory"
- rm -f "$NEW"
+rm -f "$NEW"
 
 progress "bootstrap" "Downloading update installer"
 # Add a unique query value to avoid stale cached copies of GitHub Raw.

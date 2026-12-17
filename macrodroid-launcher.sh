@@ -1,14 +1,27 @@
 #!/system/bin/sh
 # MacroDroid Root launcher: download installer over HTTPS, then run it.
+# Status is shared with MacroDroid through a small state file.
 
 CURL="/data/local/bin/curl"
 URL="https://raw.githubusercontent.com/2223333333/2223333333/main/install-apk.sh"
 FILE="/data/local/tmp/install-apk.sh"
 LOG="/data/local/tmp/apk_install.log"
+STATE="/data/local/tmp/aaps_download_progress.txt"
+
+progress() {
+    TMP="${STATE}.tmp"
+    {
+        echo "stage=$1"
+        echo "percent=0"
+        echo "message=$2"
+    } > "$TMP"
+    mv "$TMP" "$STATE"
+}
 
 fail() {
     echo "ERROR: $1"
     echo "[$(date)] ERROR: $1" >> "$LOG"
+    progress "error" "Update failed: $1"
     exit 1
 }
 
@@ -16,7 +29,7 @@ fail() {
 mkdir -p /data/local/tmp || fail "Cannot create temp directory"
 rm -f "$FILE"
 
-# curl is synchronous: this command returns only after download completes or fails.
+progress "bootstrap" "Downloading update installer"
 "$CURL" -fL --retry 2 --connect-timeout 30 --max-time 120 "$URL" -o "$FILE" || fail "Could not download installer from GitHub Raw"
 [ -s "$FILE" ] || fail "Downloaded installer is empty"
 

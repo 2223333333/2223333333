@@ -45,24 +45,31 @@ log "Starting APK download"
 mkdir -p /data/local/tmp || fail "Cannot create destination directory"
 rm -f "$APK"
 
-# Parse curl's live progress-bar output from a FIFO and publish percentage updates.
+# Parse curl's live progress-bar output. Convert carriage returns to newlines
+# first, because curl refreshes its progress bar with CR characters.
 mkfifo "$FIFO" || fail "Cannot create progress pipe"
-awk -v state="$STATE" -v log="$LOG" '
-    BEGIN { RS="\r" }
+tr '\r' '\n' < "$FIFO" | awk -v state="$STATE" -v log="$LOG" '
     {
         print $0 >> log
         if (match($0, /[0-9]+([.][0-9]+)?%/)) {
-            p = int(substr($0, RSTART, RLENGTH - 1))
+            value = substr($0, RSTART, RLENGTH)
+            sub(/%$/, "", value)
+            p = int(value)
             if (p < 0) p = 0
             if (p > 100) p = 100
-            tmp = state ".tmp"
-            printf "stage=download\npercent=%d\nmessage=Downloading AAPS: %d%%\n", p, p > tmp
-            close(tmp)
-            system("mv " tmp " " state)
-            system("/system/bin/am broadcast -a com.2223333333.aaps.UPDATE_PROGRESS -p com.arlosoft.macrodroid >/dev/null 2>&1")
+
+            # Publish only when the displayed percentage changes.
+            if (p != last) {
+                tmp = state ".tmp"
+                printf "stage=download\npercent=%d\nmessage=Downloading AAPS: %d%%\n", p, p > tmp
+                close(tmp)
+                system("mv " tmp " " state)
+                system("/system/bin/am broadcast -a com.2223333333.aaps.UPDATE_PROGRESS -p com.arlosoft.macrodroid >/dev/null 2>&1")
+                last = p
+            }
         }
     }
-' < "$FIFO" &
+' &
 PARSER_PID=$!
 
 progress "download" "0" "Downloading AAPS: 0%"

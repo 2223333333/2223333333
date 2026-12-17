@@ -21,10 +21,8 @@ progress() {
         echo "message=$MESSAGE"
     } > "$TMP"
     mv "$TMP" "$STATE"
-    # Android 13 supports posting/updating a shell notification by reusing the same tag.
-    if [ -x /system/bin/cmd ]; then
-        /system/bin/cmd notification post -t "AAPS update" aaps-update "$MESSAGE" >/dev/null 2>&1 || true
-    fi
+    # Ask MacroDroid to refresh its single floating progress display.
+    /system/bin/am broadcast -a com.2223333333.aaps.UPDATE_PROGRESS -p com.arlosoft.macrodroid >/dev/null 2>&1 || true
 }
 
 log() {
@@ -61,7 +59,7 @@ awk -v state="$STATE" -v log="$LOG" '
             printf "stage=download\npercent=%d\nmessage=Downloading AAPS: %d%%\n", p, p > tmp
             close(tmp)
             system("mv " tmp " " state)
-            system("/system/bin/cmd notification post -t 'AAPS update' aaps-update 'Downloading AAPS: " p "%' >/dev/null 2>&1")
+            system("/system/bin/am broadcast -a com.2223333333.aaps.UPDATE_PROGRESS -p com.arlosoft.macrodroid >/dev/null 2>&1")
         }
     }
 ' < "$FIFO" &
